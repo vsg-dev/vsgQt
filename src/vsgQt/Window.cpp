@@ -196,8 +196,13 @@ bool Window::event(QEvent* e)
         auto surfaceEvent = dynamic_cast<QPlatformSurfaceEvent*>(e);
         if (surfaceEvent->surfaceEventType() == QPlatformSurfaceEvent::SurfaceAboutToBeDestroyed)
         {
-            vsg::clock::time_point event_time = vsg::clock::now();
-            windowAdapter->bufferedEvents.push_back(vsg::CloseWindowEvent::create(windowAdapter, event_time));
+            // windowAdapter is only created on the first expose and is reset by cleanup(),
+            // so a surface can be destroyed while there is no vsg::Window to notify.
+            if (windowAdapter)
+            {
+                vsg::clock::time_point event_time = vsg::clock::now();
+                windowAdapter->bufferedEvents.push_back(vsg::CloseWindowEvent::create(windowAdapter, event_time));
+            }
 
             cleanup();
         }
